@@ -46,3 +46,20 @@ export async function borrarArtista(id) {
   const res = await fetch(`${BASE_URL}/artista/${id}`, { method: "DELETE" });
   if (!res.ok) await lanzarError(res, "No se pudo borrar el artista");
 }
+
+export async function getArtistasPaginado(pagina, tamanio) {
+  const res = await fetch(
+    `${BASE_URL}/artista/paginado?page=${pagina}&size=${tamanio}`
+  );
+  if (!res.ok) throw new Error("Error al obtener los artistas");
+  return res.json();
+}
+
+export async function actualizarArtista(id, artista) {
+  const res = await fetch(`${BASE_URL}/artista/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(artista),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo actualizar el artista");
+}

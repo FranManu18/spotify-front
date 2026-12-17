@@ -1,10 +1,20 @@
 import { useState } from "react";
-import { crearArtista } from "../services/api";
+import { crearArtista, actualizarArtista } from "../services/api";
 
 const VACIO = { nombre: "", oyentes: "", seguidores: "", verificado: false };
 
-function ArtistaForm({ onCreado }) {
-  const [form, setForm] = useState(VACIO);
+function formDesde(artista) {
+  if (!artista) return VACIO;
+  return {
+    nombre: artista.nombre,
+    oyentes: String(artista.oyentes),
+    seguidores: String(artista.seguidores),
+    verificado: artista.verificado,
+  };
+}
+
+function ArtistaForm({ artistaEditando, onGuardado, onCancelar }) {
+  const [form, setForm] = useState(formDesde(artistaEditando));
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -22,15 +32,22 @@ function ArtistaForm({ onCreado }) {
     setEnviando(true);
     setError("");
     try {
-      await crearArtista({
+      const datos = {
         nombre: form.nombre.trim(),
         oyentes: Number(form.oyentes) || 0,
         seguidores: Number(form.seguidores) || 0,
         verificado: form.verificado,
-        cancionMasEscuchada: null,
-      });
-      setForm(VACIO);
-      onCreado();
+        cancionMasEscuchada: artistaEditando
+          ? artistaEditando.cancionMasEscuchada
+          : null,
+      };
+      if (artistaEditando) {
+        await actualizarArtista(artistaEditando.id, datos);
+      } else {
+        await crearArtista(datos);
+        setForm(VACIO);
+      }
+      onGuardado();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -40,7 +57,7 @@ function ArtistaForm({ onCreado }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Nuevo artista</h2>
+      <h2>{artistaEditando ? "Editar artista" : "Nuevo artista"}</h2>
       <input
         name="nombre"
         placeholder="Nombre"
@@ -73,8 +90,17 @@ function ArtistaForm({ onCreado }) {
         Verificado
       </label>
       <button type="submit" disabled={enviando}>
-        {enviando ? "Guardando..." : "Crear"}
+        {enviando
+          ? "Guardando..."
+          : artistaEditando
+          ? "Guardar cambios"
+          : "Crear"}
       </button>
+      {artistaEditando && (
+        <button type="button" onClick={onCancelar}>
+          Cancelar
+        </button>
+      )}
       {error && <p style={{ color: "red" }}>{error}</p>}
     </form>
   );
