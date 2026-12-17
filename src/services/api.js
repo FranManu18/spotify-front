@@ -5,3 +5,44 @@ export async function getArtistas() {
   if (!res.ok) throw new Error("Error al obtener los artistas");
   return res.json();
 }
+
+export async function buscarArtistas(nombre) {
+  const res = await fetch(
+    `${BASE_URL}/artista/buscar?nombre=${encodeURIComponent(nombre)}`
+  );
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error("Error al buscar artistas");
+  return res.json();
+}
+
+export async function getCancionesDeArtista(idArtista) {
+  const res = await fetch(`${BASE_URL}/cancion`);
+  if (!res.ok) throw new Error("Error al obtener las canciones");
+  const canciones = await res.json();
+  return canciones.filter((c) => c.idArtista === idArtista);
+}
+
+async function lanzarError(res, mensaje) {
+  let detalle = "";
+  try {
+    const data = await res.json();
+    detalle = data.message || data.error || "";
+  } catch {
+    // la respuesta no traía JSON
+  }
+  throw new Error(`${mensaje} (${res.status})${detalle ? ": " + detalle : ""}`);
+}
+
+export async function crearArtista(artista) {
+  const res = await fetch(`${BASE_URL}/artista`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(artista),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo crear el artista");
+}
+
+export async function borrarArtista(id) {
+  const res = await fetch(`${BASE_URL}/artista/${id}`, { method: "DELETE" });
+  if (!res.ok) await lanzarError(res, "No se pudo borrar el artista");
+}
