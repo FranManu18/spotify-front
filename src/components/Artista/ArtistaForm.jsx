@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { crearArtista, actualizarArtista } from "../services/api";
+import { crearArtista, actualizarArtista } from "../../services/api";
 
 const VACIO = { nombre: "", oyentes: "", seguidores: "", verificado: false };
 

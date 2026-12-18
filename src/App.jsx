@@ -4,10 +4,11 @@ import {
   buscarArtistas,
   borrarArtista,
 } from "./services/api";
-import ArtistaList from "./components/ArtistaList";
-import ArtistaDetalle from "./components/ArtistaDetalle";
-import ArtistaForm from "./components/ArtistaForm";
-import Paginacion from "./components/Paginacion";
+import ArtistaList from "./components/Artista/ArtistaList";
+import ArtistaDetalle from "./components/Artista/ArtistaDetalle";
+import ArtistaForm from "./components/Artista/ArtistaForm";
+import Paginacion from "./components/Artista/Paginacion";
+import CancionDetalle from "./components/Cancion/CancionDetalle";
 
 const TAMANIO_PAGINA = 3;
 
@@ -15,6 +16,7 @@ function App() {
   const [artistas, setArtistas] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [seleccionado, setSeleccionado] = useState(null);
+  const [cancionSeleccionada, setCancionSeleccionada] = useState(null);
   const [editando, setEditando] = useState(null);
   const [pagina, setPagina] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(1);
@@ -53,13 +55,23 @@ function App() {
     }
   }
 
+  if (cancionSeleccionada) {
+  return (
+    <CancionDetalle
+      cancion={cancionSeleccionada}
+      onVolver={() => setCancionSeleccionada(null)}
+    />
+  );
+  }
+
   if (seleccionado) {
-    return (
-      <ArtistaDetalle
-        artista={seleccionado}
-        onVolver={() => setSeleccionado(null)}
-      />
-    );
+  return (
+    <ArtistaDetalle
+      artista={seleccionado}
+      onVolver={() => setSeleccionado(null)}
+      onSeleccionarCancion={setCancionSeleccionada}
+    />
+  );
   }
 
   return (

@@ -63,3 +63,38 @@ export async function actualizarArtista(id, artista) {
   });
   if (!res.ok) await lanzarError(res, "No se pudo actualizar el artista");
 }
+
+export async function getCancion(id) {
+  const res = await fetch(`${BASE_URL}/cancion/${id}`);
+  if (!res.ok) throw new Error("Error al obtener la canción");
+  return res.json();
+}
+
+export async function crearCancion(cancion) {
+  const res = await fetch(`${BASE_URL}/cancion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cancion),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo crear la cancion");
+}
+
+export async function actualizarCancion(idArtista, nombre, cancion) {
+  const res = await fetch(
+    `${BASE_URL}/cancion/${idArtista}/${encodeURIComponent(nombre)}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cancion),
+    }
+  );
+  if (!res.ok) await lanzarError(res, "No se pudo actualizar la cancion");
+}
+
+export async function borrarCancion(idArtista, nombre) {
+  const res = await fetch(
+    `${BASE_URL}/cancion/${idArtista}/${encodeURIComponent(nombre)}`,
+    { method: "DELETE" }
+  );
+  if (!res.ok) await lanzarError(res, "No se pudo borrar la cancion");
+}
