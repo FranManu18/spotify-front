@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCancionesDeArtista,borrarCancion } from "../../services/api";
 import CancionCard from "../Cancion/CancionCard";
 import CancionForm from "../Cancion/CancionForm";
+import CancionList from "../Cancion/CancionList";
 
 
 function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
@@ -60,15 +61,12 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
         <p>Este artista no tiene canciones.</p>
       ) : (
         <ul>
-          {canciones.map((c) => (
-            <CancionCard
-              key={c.id ?? c.nombre}
-              cancion={c}
-              onSeleccionar={onSeleccionarCancion}
-              onEditar={setEditando}
-              onBorrar={borrar}
-            />
-          ))}
+          <CancionList
+            canciones={canciones}
+            onSeleccionar={onSeleccionarCancion}
+            onEditar={setEditando}
+            onBorrar={borrar}
+          />
         </ul>
       )}
     </div>
