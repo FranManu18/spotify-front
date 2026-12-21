@@ -9,7 +9,7 @@ function CancionList({ canciones, onSeleccionar, onEditar, onBorrar }) {
     <ul>
       {canciones.map((c) => (
         <CancionCard
-          key={`${c.idArtista}-${c.nombre}`}
+          key={`${c.idArtista}-${c.nombre ?? c.nombreCancion}`}
           cancion={c}
           onSeleccionar={onSeleccionar}
           onEditar={onEditar}

@@ -515,3 +515,15 @@ li > button:nth-child(3):hover {
     padding: 10px 16px;
   }
 }
+
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+nav button.activo {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}

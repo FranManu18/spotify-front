@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCancionesDeArtista, borrarCancion } from "../../services/api";
+import { getCancionesDeArtista, borrarCancion, buscarCancion } from "../../services/api";
 import CancionForm from "../Cancion/CancionForm";
 import CancionList from "../Cancion/CancionList";
 import Paginacion from "../Artista/Paginacion";
@@ -13,6 +13,7 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [pagina, setPagina] = useState(0);
+  const [busquedaCancion, setBusquedaCancion] = useState("");
 
   const totalPaginas = Math.max(
     1,
@@ -29,20 +30,33 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
 
   useEffect(() => {
     setPagina(0);
-  }, [artista.id, version]);
+  }, [artista.id, busquedaCancion, version]);
 
   useEffect(() => {
     setCargando(true);
-    getCancionesDeArtista(artista.id)
+    const texto = busquedaCancion.trim();
+
+    const promesa =
+      texto !== ""
+        ? buscarCancion(texto).then((data) =>
+            (Array.isArray(data) ? data : []).filter(
+              (c) => c.idArtista === artista.id
+            )
+          )
+        : getCancionesDeArtista(artista.id);
+
+    promesa
       .then((data) => {
         setCanciones(Array.isArray(data) ? data : (data?.content ?? []));
         setCargando(false);
+        setError("");
       })
-      .catch(() => {
+      .catch((err) => {
         setCanciones([]);
         setCargando(false);
+        setError(err.message);
       });
-  }, [artista.id, version]);
+  }, [artista.id, busquedaCancion, version]);
 
   async function borrar(cancion) {
     if (!window.confirm(`¿Borrar a ${cancion.nombre}?`)) return;
@@ -77,11 +91,17 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
         }}
         onCancelar={() => setEditando(null)}
       />
+      <input
+        type="text"
+        placeholder="Buscar canción de este artista..."
+        value={busquedaCancion}
+        onChange={(e) => setBusquedaCancion(e.target.value)}
+      />
       {error && <p style={{ color: "red" }}>{error}</p>}
       {cargando ? (
         <p>Cargando...</p>
       ) : canciones.length === 0 ? (
-        <p>Este artista no tiene canciones.</p>
+        <p>No se encontraron canciones para este artista.</p>
       ) : (
         <>
           <CancionList

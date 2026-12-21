@@ -7,7 +7,7 @@ function formatDuracion(d) {
 function CancionCard({ cancion, onSeleccionar,onEditar, onBorrar }) {
   return (
     <li>
-      <button onClick={() => onSeleccionar?.(cancion)}>{cancion.nombre}</button>
+      <button onClick={() => onSeleccionar?.(cancion)}>{cancion.nombre ?? cancion.nombreCancion}</button>
       {onEditar && <button onClick={() => onEditar(cancion)}>Editar</button>}
       {onBorrar && <button onClick={() => onBorrar(cancion)}>Borrar</button>}
     </li>

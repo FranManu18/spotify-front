@@ -70,6 +70,12 @@ export async function getCancion(id) {
   return res.json();
 }
 
+export async function getCanciones() {
+  const res = await fetch(`${BASE_URL}/cancion`);
+  if (!res.ok) throw new Error("Error al obtener las canciones");
+  return res.json();
+}
+
 export async function crearCancion(cancion) {
   const res = await fetch(`${BASE_URL}/cancion`, {
     method: "POST",
@@ -91,10 +97,81 @@ export async function actualizarCancion(idArtista, nombre, cancion) {
   if (!res.ok) await lanzarError(res, "No se pudo actualizar la cancion");
 }
 
+export async function buscarCancion(nombre) {
+  const res = await fetch(
+    `${BASE_URL}/cancion/${encodeURIComponent(nombre)}`
+  );
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error("Error al buscar la cancion");
+  return res.json();
+}
+
 export async function borrarCancion(idArtista, nombre) {
   const res = await fetch(
     `${BASE_URL}/cancion/${idArtista}/${encodeURIComponent(nombre)}`,
     { method: "DELETE" }
   );
   if (!res.ok) await lanzarError(res, "No se pudo borrar la cancion");
+}
+
+export async function getCancionesPaginado(pagina, tamanio) {
+  const res = await fetch(
+    `${BASE_URL}/cancion/paginado?page=${pagina}&size=${tamanio}`
+  );
+  if (!res.ok) throw new Error("Error al obtener las canciones");
+  return res.json();
+}
+
+export async function getPlaylists() {
+  const res = await fetch(`${BASE_URL}/lista`);
+  if (!res.ok) throw new Error("Error al obtener las playlists");
+  return res.json();
+}
+
+export async function buscarPlaylists(nombre) {
+  const res = await fetch(
+    `${BASE_URL}/lista/buscar?nombre=${encodeURIComponent(nombre)}`
+  );
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error("Error al buscar playlists");
+  return res.json();
+}
+
+export async function getPlaylistsPaginado(pagina, tamanio) {
+  const res = await fetch(
+    `${BASE_URL}/lista/paginado?page=${pagina}&size=${tamanio}`
+  );
+  if (!res.ok) throw new Error("Error al obtener las playlists");
+  return res.json();
+}
+
+export async function getCancionesDePlaylist(idLista,idUsuario) {
+  const res = await fetch(`${BASE_URL}/listaCancion/lista/${idLista}/${idUsuario}`);
+  if (!res.ok) throw new Error("Error al obtener las canciones");
+  const canciones = await res.json();
+  return canciones
+    .filter((c) => c.idLista === idLista && c.idUsuario === idUsuario)
+    .map((c) => ({ ...c, nombre: c.nombre ?? c.nombreCancion }));
+}
+
+export async function quitarCancionDePlaylist(idArtista, nombreCancion,idLista,idUsuario) {
+  const res = await fetch(
+    `${BASE_URL}/listaCancion/${idLista}/${idUsuario}/${encodeURIComponent(nombreCancion)}/${idArtista}`,
+    { method: "DELETE" }
+  );
+  if (!res.ok) await lanzarError(res, "No se pudo borrar la cancion de la playlist");
+}
+
+export async function agregarCancionAPlaylist(idLista, idUsuario, nombreCancion, idArtista) {
+  const res = await fetch(
+    `${BASE_URL}/listaCancion/${idLista}/${idUsuario}/${encodeURIComponent(nombreCancion)}/${idArtista}`,
+    { method: "POST" }
+  );
+  if (!res.ok) await lanzarError(res, "No se pudo agregar la canción a la playlist");
+}
+
+export async function getUsuarios() {
+  const res = await fetch(`${BASE_URL}/usuario`);
+  if (!res.ok) throw new Error("Error al obtener los usuarios");
+  return res.json();
 }
