@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { getCancionesDeArtista,borrarCancion } from "../../services/api";
-import CancionCard from "../Cancion/CancionCard";
+import { getCancionesDeArtista, borrarCancion } from "../../services/api";
 import CancionForm from "../Cancion/CancionForm";
 import CancionList from "../Cancion/CancionList";
+import Paginacion from "../Artista/Paginacion";
 
+const TAMANIO_PAGINA_CANCIONES = 3;
 
 function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
   const [canciones, setCanciones] = useState([]);
@@ -11,18 +12,40 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
   const [editando, setEditando] = useState(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
-  
-  function recargar() { setVersion((v) => v + 1); }
+  const [pagina, setPagina] = useState(0);
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(canciones.length / TAMANIO_PAGINA_CANCIONES)
+  );
+  const cancionesVisibles = canciones.slice(
+    pagina * TAMANIO_PAGINA_CANCIONES,
+    (pagina + 1) * TAMANIO_PAGINA_CANCIONES
+  );
+
+  function recargar() {
+    setVersion((v) => v + 1);
+  }
+
+  useEffect(() => {
+    setPagina(0);
+  }, [artista.id, version]);
 
   useEffect(() => {
     setCargando(true);
     getCancionesDeArtista(artista.id)
-      .then((data) => { setCanciones(Array.isArray(data) ? data : (data?.content ?? [])); setCargando(false); })
-      .catch(() => { setCanciones([]); setCargando(false); });
+      .then((data) => {
+        setCanciones(Array.isArray(data) ? data : (data?.content ?? []));
+        setCargando(false);
+      })
+      .catch(() => {
+        setCanciones([]);
+        setCargando(false);
+      });
   }, [artista.id, version]);
 
   async function borrar(cancion) {
-  if (!window.confirm(`¿Borrar a ${cancion.nombre}?`)) return;
+    if (!window.confirm(`¿Borrar a ${cancion.nombre}?`)) return;
     try {
       await borrarCancion(cancion.idArtista, cancion.nombre);
       setError("");
@@ -49,10 +72,10 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
         cancionEditando={editando}
         idArtistaPorDefecto={artista.id}
         onGuardado={() => {
-        setEditando(null);
-        recargar();
-      }}
-      onCancelar={() => setEditando(null)}
+          setEditando(null);
+          recargar();
+        }}
+        onCancelar={() => setEditando(null)}
       />
       {error && <p style={{ color: "red" }}>{error}</p>}
       {cargando ? (
@@ -60,14 +83,19 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
       ) : canciones.length === 0 ? (
         <p>Este artista no tiene canciones.</p>
       ) : (
-        <ul>
+        <>
           <CancionList
-            canciones={canciones}
+            canciones={cancionesVisibles}
             onSeleccionar={onSeleccionarCancion}
             onEditar={setEditando}
             onBorrar={borrar}
           />
-        </ul>
+          <Paginacion
+            pagina={pagina}
+            totalPaginas={totalPaginas}
+            onCambiar={setPagina}
+          />
+        </>
       )}
     </div>
   );
