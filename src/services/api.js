@@ -170,6 +170,24 @@ export async function agregarCancionAPlaylist(idLista, idUsuario, nombreCancion,
   if (!res.ok) await lanzarError(res, "No se pudo agregar la canción a la playlist");
 }
 
+export async function crearPlaylist(idUsuario, playlist) {
+  const res = await fetch(`${BASE_URL}/lista/${idUsuario}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(playlist),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo crear la playlist");
+}
+
+export async function actualizarPlaylist(id, idUsuario, playlist) {
+  const res = await fetch(`${BASE_URL}/lista/${id}/${idUsuario}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(playlist),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo actualizar la playlist");
+}
+
 export async function getUsuarios() {
   const res = await fetch(`${BASE_URL}/usuario`);
   if (!res.ok) throw new Error("Error al obtener los usuarios");

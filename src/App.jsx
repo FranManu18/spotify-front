@@ -14,6 +14,7 @@ import Paginacion from "./components/Artista/Paginacion";
 import CancionDetalle from "./components/Cancion/CancionDetalle";
 import PlaylistList from "./components/Playlist/PlaylistList";
 import PlaylistDetalle from "./components/Playlist/PlaylistDetalle";
+import PlaylistForm from "./components/Playlist/PlaylistForm";
 
 const TAMANIO_PAGINA = 3;
 
@@ -22,7 +23,7 @@ function App() {
   const [busquedaArtista, setBusquedaArtista] = useState("");
   const [artistaSeleccionado, setArtistaSeleccionado] = useState(null);
   const [cancionSeleccionada, setCancionSeleccionada] = useState(null);
-  const [editando, setEditando] = useState(null);
+  const [artistaEditando, setArtistaEditando] = useState(null);
   const [pagina, setPagina] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [version, setVersion] = useState(0);
@@ -34,6 +35,7 @@ function App() {
   const [totalPaginasPlaylist, setTotalPaginasPlaylist] = useState(1);
   const [playlistSeleccionado, setPlaylistSeleccionado] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
+  const [playlistEditando, setPlaylistEditando] = useState(null);
 
   useEffect(() => {
     const texto = busquedaArtista.trim();
@@ -70,23 +72,13 @@ function App() {
       })
       .catch((err) => setError(err.message));
   }
-  }, [vista, busquedaPlaylist, paginaPlaylist]);
+  }, [vista, busquedaPlaylist, paginaPlaylist, version]);
 
   useEffect(() => {
     getUsuarios()
       .then(setUsuarios)
       .catch(() => setUsuarios([]));
   }, []);
-
-  if (playlistSeleccionado) {
-    return (
-      <PlaylistDetalle
-        playlist={playlistSeleccionado}
-        onVolver={() => setPlaylistSeleccionado(null)}
-        onSeleccionarCancion={setCancionSeleccionada}
-      />
-    );
-  }
 
   function recargar() {
     setVersion((v) => v + 1);
@@ -108,12 +100,22 @@ function App() {
   }
 
   if (cancionSeleccionada) {
-  return (
-    <CancionDetalle
-      cancion={cancionSeleccionada}
-      onVolver={() => setCancionSeleccionada(null)}
-    />
-  );
+    return (
+      <CancionDetalle
+        cancion={cancionSeleccionada}
+        onVolver={() => setCancionSeleccionada(null)}
+      />
+    );
+  }
+
+  if (playlistSeleccionado) {
+    return (
+      <PlaylistDetalle
+        playlist={playlistSeleccionado}
+        onVolver={() => setPlaylistSeleccionado(null)}
+        onSeleccionarCancion={setCancionSeleccionada}
+      />
+    );
   }
 
   if (artistaSeleccionado) {
@@ -150,13 +152,13 @@ function App() {
       {navegacion}
       <h1>Artistas</h1>
       <ArtistaForm
-        key={editando ? editando.id : "nuevo"}
-        artistaEditando={editando}
+        key={artistaEditando ? artistaEditando.id : "nuevo"}
+        artistaEditando={artistaEditando}
         onGuardado={() => {
-          setEditando(null);
+          setArtistaEditando(null);
           recargar();
         }}
-        onCancelar={() => setEditando(null)}
+        onCancelar={() => setArtistaEditando(null)}
       />
       <input
         type="text"
@@ -171,7 +173,7 @@ function App() {
       <ArtistaList
         artistas={artistas}
         onSeleccionar={setArtistaSeleccionado}
-        onEditar={setEditando}
+        onEditar={setArtistaEditando}
         onBorrar={borrar}
       />
       <Paginacion
@@ -187,6 +189,15 @@ function App() {
     <div>
       {navegacion}
       <h1>Playlists</h1>
+      <PlaylistForm
+        key={playlistEditando ? `${playlistEditando.idUsuario}-${playlistEditando.id}` : "nuevo"}
+        playlistEditando={playlistEditando}
+        onGuardado={() => {
+          setPlaylistEditando(null);
+          recargar();
+        }}
+        onCancelar={() => setPlaylistEditando(null)}
+      />
       <input
         type="text"
         placeholder="Buscar playlist..."
@@ -200,6 +211,7 @@ function App() {
         playlists={playlists}
         nombreUsuarioPorId={Object.fromEntries(usuarios.map((u) => [u.id, u.nombre]))}
         onSeleccionar={setPlaylistSeleccionado}
+        onEditar={setPlaylistEditando}
       />
     </div>
   );
