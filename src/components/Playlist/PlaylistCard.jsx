@@ -1,9 +1,9 @@
-function PlaylistCard({ playlist, onSeleccionar,nombreUsuario,onEditar, onBorrar }) {
+function PlaylistCard({ playlist, onSeleccionar, nombreUsuario, onEditar, onBorrar }) {
   return (
     <li>
-      <button onClick={() => onSeleccionar?.(playlist)}>{playlist.nombre}</button>
-      <p>Creada por: {nombreUsuario}</p>
-      {onEditar && <button onClick={() => onEditar(playlist)}>Editar</button>}
+      <button onClick={() => onSeleccionar?.(playlist)}>{playlist.nombre}</button>{" "}
+      · Creada por: {nombreUsuario}{" "}
+      {onEditar && <button onClick={() => onEditar(playlist)}>Editar</button>}{" "}
       {onBorrar && <button onClick={() => onBorrar(playlist)}>Borrar</button>}
     </li>
   );

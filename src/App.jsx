@@ -5,7 +5,8 @@ import {
   buscarArtistas,
   borrarArtista,
   buscarPlaylists,
-  getUsuarios
+  getUsuarios,
+  borrarPlaylist
 } from "./services/api";
 import ArtistaList from "./components/Artista/ArtistaList";
 import ArtistaDetalle from "./components/Artista/ArtistaDetalle";
@@ -84,13 +85,28 @@ function App() {
     setVersion((v) => v + 1);
   }
 
-  async function borrar(artista) {
+  async function handleBorrarArtista(artista) {
     if (!window.confirm(`¿Borrar a ${artista.nombre}?`)) return;
     try {
       await borrarArtista(artista.id);
       setError("");
       if (artistas.length === 1 && pagina > 0) {
         setPagina(pagina - 1);
+      } else {
+        recargar();
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleBorrarPlaylist(playlist) {
+    if (!window.confirm(`¿Borrar a ${playlist.nombre}?`)) return;
+    try {
+      await borrarPlaylist(playlist.id, playlist.idUsuario);
+      setError("");
+      if (playlists.length === 1 && paginaPlaylist > 0) {
+        setPaginaPlaylist(paginaPlaylist - 1);
       } else {
         recargar();
       }
@@ -174,7 +190,7 @@ function App() {
         artistas={artistas}
         onSeleccionar={setArtistaSeleccionado}
         onEditar={setArtistaEditando}
-        onBorrar={borrar}
+        onBorrar={handleBorrarArtista}
       />
       <Paginacion
         pagina={pagina}
@@ -207,11 +223,18 @@ function App() {
           setPaginaPlaylist(0);
         }}
       />
+      {error && <p style={{ color: "red" }}>{error}</p>}
       <PlaylistList
         playlists={playlists}
         nombreUsuarioPorId={Object.fromEntries(usuarios.map((u) => [u.id, u.nombre]))}
         onSeleccionar={setPlaylistSeleccionado}
         onEditar={setPlaylistEditando}
+        onBorrar={handleBorrarPlaylist}
+      />
+      <Paginacion
+        pagina={paginaPlaylist}
+        totalPaginas={totalPaginasPlaylist}
+        onCambiar={setPaginaPlaylist}
       />
     </div>
   );

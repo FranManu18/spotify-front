@@ -188,6 +188,11 @@ export async function actualizarPlaylist(id, idUsuario, playlist) {
   if (!res.ok) await lanzarError(res, "No se pudo actualizar la playlist");
 }
 
+export async function borrarPlaylist(id, idUsuario) {
+  const res = await fetch(`${BASE_URL}/lista/${id}/${idUsuario}`, { method: "DELETE" });
+  if (!res.ok) await lanzarError(res, "No se pudo borrar la playlist");
+}
+
 export async function getUsuarios() {
   const res = await fetch(`${BASE_URL}/usuario`);
   if (!res.ok) throw new Error("Error al obtener los usuarios");
