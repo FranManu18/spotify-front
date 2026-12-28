@@ -22,6 +22,15 @@ export async function getCancionesDeArtista(idArtista) {
   return canciones.filter((c) => c.idArtista === idArtista);
 }
 
+export async function getCancionPorClave(idArtista, nombre) {
+  const res = await fetch(
+    `${BASE_URL}/cancion/${idArtista}/${encodeURIComponent(nombre)}`
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("Error al obtener la canción");
+  return res.json();
+}
+
 async function lanzarError(res, mensaje) {
   let detalle = "";
   try {
@@ -197,4 +206,34 @@ export async function getUsuarios() {
   const res = await fetch(`${BASE_URL}/usuario`);
   if (!res.ok) throw new Error("Error al obtener los usuarios");
   return res.json();
+}
+
+export async function getFeatsDeCancion(idArtista, nombreCancion) {
+  const res = await fetch(
+    `${BASE_URL}/featCancion/cancion/${idArtista}/${encodeURIComponent(nombreCancion)}`
+  );
+  if (!res.ok) throw new Error("Error al obtener los feats de la canción");
+  return res.json();
+}
+
+export async function getCancionesConFeat(idFeat) {
+  const res = await fetch(`${BASE_URL}/featCancion/feat/${idFeat}`);
+  if (!res.ok) throw new Error("Error al obtener las canciones con feat");
+  return res.json();
+}
+
+export async function agregarFeat(idArtista, nombreCancion, idFeat) {
+  const res = await fetch(
+    `${BASE_URL}/featCancion/${idArtista}/${encodeURIComponent(nombreCancion)}/${idFeat}`,
+    { method: "POST" }
+  );
+  if (!res.ok) await lanzarError(res, "No se pudo agregar el feat");
+}
+
+export async function quitarFeat(idArtista, nombreCancion, idFeat) {
+  const res = await fetch(
+    `${BASE_URL}/featCancion/${idArtista}/${encodeURIComponent(nombreCancion)}/${idFeat}`,
+    { method: "DELETE" }
+  );
+  if (!res.ok) await lanzarError(res, "No se pudo quitar el feat");
 }

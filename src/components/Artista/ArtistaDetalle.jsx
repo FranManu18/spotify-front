@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { getCancionesDeArtista, borrarCancion, buscarCancion } from "../../services/api";
+import {
+  getCancionesDeArtista,
+  borrarCancion,
+  buscarCancion,
+  getCancionesConFeat,
+  getCanciones,
+  getArtistas,
+  quitarFeat,
+} from "../../services/api";
 import CancionForm from "../Cancion/CancionForm";
 import CancionList from "../Cancion/CancionList";
 import Paginacion from "../Artista/Paginacion";
@@ -14,6 +22,8 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
   const [error, setError] = useState("");
   const [pagina, setPagina] = useState(0);
   const [busquedaCancion, setBusquedaCancion] = useState("");
+  const [featurings, setFeaturings] = useState([]);
+  const [versionFeats, setVersionFeats] = useState(0);
 
   const totalPaginas = Math.max(
     1,
@@ -57,6 +67,30 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
         setError(err.message);
       });
   }, [artista.id, busquedaCancion, version]);
+
+  useEffect(() => {
+    Promise.all([
+      getCancionesConFeat(artista.id),
+      getArtistas(),
+      getCanciones(),
+    ])
+      .then(([feats, artistas, canciones]) => {
+        const nombrePorId = Object.fromEntries(
+          artistas.map((a) => [a.id, a.nombre])
+        );
+        const cancionPorClave = Object.fromEntries(
+          canciones.map((c) => [`${c.idArtista}-${c.nombre}`, c])
+        );
+        const detallados = feats.map((f) => ({
+          ...f,
+          nombreArtistaPrincipal:
+            nombrePorId[f.idArtista] ?? `Artista ${f.idArtista}`,
+          cancion: cancionPorClave[`${f.idArtista}-${f.nombre}`] ?? null,
+        }));
+        setFeaturings(detallados);
+      })
+      .catch(() => setFeaturings([]));
+  }, [artista.id, versionFeats]);
 
   async function borrar(cancion) {
     if (!window.confirm(`¿Borrar a ${cancion.nombre}?`)) return;
@@ -117,6 +151,34 @@ function ArtistaDetalle({ artista, onVolver, onSeleccionarCancion }) {
           />
         </>
       )}
+      <h2>Featurings</h2>
+      {featurings.length === 0 ? (
+        <p>Este artista no tiene colaboraciones como invitado.</p>
+      ) : (
+      <ul>
+        {featurings.map((f) => (
+          <li key={`${f.idArtista}-${f.nombre}-${artista.id}`}>
+            {f.cancion ? (
+            <button onClick={() => onSeleccionarCancion(f.cancion)}>
+              {f.cancion.nombre}
+            </button>
+          ) : (
+            f.nombre
+          )}{" "}
+          <span>con {f.nombreArtistaPrincipal}</span>{" "}
+            <button
+              onClick={async () => {
+                if (!window.confirm("¿Quitar este feat?")) return;
+                await quitarFeat(f.idArtista, f.nombre, artista.id);
+                setVersionFeats((v) => v + 1);
+              }}
+            >
+            Quitar
+            </button>
+          </li>
+        ))}
+      </ul>
+)}
     </div>
   );
 }
