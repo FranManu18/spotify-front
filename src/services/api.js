@@ -237,3 +237,41 @@ export async function quitarFeat(idArtista, nombreCancion, idFeat) {
   );
   if (!res.ok) await lanzarError(res, "No se pudo quitar el feat");
 }
+
+export async function getUsuariosPaginado(pagina, tamanio) {
+  const res = await fetch(
+    `${BASE_URL}/usuario/paginado?page=${pagina}&size=${tamanio}`
+  );
+  if (!res.ok) throw new Error("Error al obtener los usuarios");
+  return res.json();
+}
+
+export async function buscarUsuarios(nombre) {
+  const res = await fetch(`${BASE_URL}/usuario/buscar?nombre=${encodeURIComponent(nombre)}`);
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error("Error al buscar usuarios");
+  return res.json();
+}
+
+export async function crearUsuario(usuario) {
+  const res = await fetch(`${BASE_URL}/usuario`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(usuario),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo crear el usuario");
+}
+
+export async function actualizarUsuario(id, usuario) {
+  const res = await fetch(`${BASE_URL}/usuario/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(usuario),
+  });
+  if (!res.ok) await lanzarError(res, "No se pudo actualizar el usuario");
+}
+
+export async function borrarUsuario(id) {
+  const res = await fetch(`${BASE_URL}/usuario/${id}`, { method: "DELETE" });
+  if (!res.ok) await lanzarError(res, "No se pudo borrar el usuario");
+}

@@ -3,8 +3,13 @@ import { crearPlaylist, actualizarPlaylist, getUsuarios } from "../../services/a
 
 const VACIO = { idUsuario: "", nombre: "", publica: true, aleatorio: true, descripcion: "" };
 
-function formDesde(playlist) {
-  if (!playlist) return VACIO;
+function formDesde(playlist, idUsuarioPorDefecto) {
+  if (!playlist) {
+    return {
+      ...VACIO,
+      idUsuario: idUsuarioPorDefecto != null ? String(idUsuarioPorDefecto) : "",
+    };
+  }
   return {
     idUsuario: String(playlist.idUsuario ?? ""),
     nombre: playlist.nombre ?? "",
@@ -12,13 +17,16 @@ function formDesde(playlist) {
     aleatorio: Boolean(playlist.aleatorio),
     descripcion: playlist.descripcion ?? "",
   };
-}
+  }
 
-function PlaylistForm({ playlistEditando, onGuardado, onCancelar }) {
-  const [form, setForm] = useState(formDesde(playlistEditando));
+function PlaylistForm({ playlistEditando,idUsuarioPorDefecto, onGuardado, onCancelar }) {
+  const [form, setForm] = useState(
+    formDesde(playlistEditando, idUsuarioPorDefecto)
+  );
   const [usuarios, setUsuarios] = useState([]);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+  
 
   useEffect(() => {
     getUsuarios()
@@ -121,9 +129,9 @@ function PlaylistForm({ playlistEditando, onGuardado, onCancelar }) {
       <button type="submit" disabled={enviando}>
         {enviando ? "Guardando..." : playlistEditando ? "Guardar cambios" : "Crear"}
       </button>
-      {playlistEditando && (
+      {onCancelar && (
         <button type="button" onClick={onCancelar}>
-          Cancelar
+        Cancelar
         </button>
       )}
       {error && <p style={{ color: "red" }}>{error}</p>}

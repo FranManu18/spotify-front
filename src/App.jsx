@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import {
   getArtistasPaginado,
   getPlaylistsPaginado,
+  getUsuariosPaginado,
   buscarArtistas,
   borrarArtista,
+  borrarUsuario,
   buscarPlaylists,
   getUsuarios,
-  borrarPlaylist
+  borrarPlaylist,
+  buscarUsuarios
 } from "./services/api";
 import ArtistaList from "./components/Artista/ArtistaList";
 import ArtistaDetalle from "./components/Artista/ArtistaDetalle";
@@ -16,6 +19,9 @@ import CancionDetalle from "./components/Cancion/CancionDetalle";
 import PlaylistList from "./components/Playlist/PlaylistList";
 import PlaylistDetalle from "./components/Playlist/PlaylistDetalle";
 import PlaylistForm from "./components/Playlist/PlaylistForm";
+import UsuarioForm from "./components/Usuario/UsuarioForm";
+import UsuarioDetalle from "./components/Usuario/UsuarioDetalle";
+import UsuarioList from "./components/Usuario/UsuarioList";
 
 const TAMANIO_PAGINA = 3;
 
@@ -36,7 +42,13 @@ function App() {
   const [totalPaginasPlaylist, setTotalPaginasPlaylist] = useState(1);
   const [playlistSeleccionado, setPlaylistSeleccionado] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
+  const [usuariosLista, setUsuariosLista] = useState([]);
   const [playlistEditando, setPlaylistEditando] = useState(null);
+  const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [busquedaUsuario, setBusquedaUsuario] = useState("");
+  const [paginaUsuario, setPaginaUsuario] = useState(0);
+  const [totalPaginasUsuario, setTotalPaginasUsuario] = useState(1);
+  const [usuarioSeleccionado, setUsuarioSeleccionado] = useState(null);
 
   useEffect(() => {
     const texto = busquedaArtista.trim();
@@ -76,10 +88,37 @@ function App() {
   }, [vista, busquedaPlaylist, paginaPlaylist, version]);
 
   useEffect(() => {
+    if (vista !== "usuarios") return;
+    const texto = busquedaUsuario.trim();
+    if (texto !== "") {
+      buscarUsuarios(texto)
+        .then((data) => {
+          setUsuariosLista(
+            Array.isArray(data) ? data : data?.id != null ? [data] : []
+          );
+          setTotalPaginasUsuario(1);
+          setError("");
+        })
+        .catch((err) => setError(err.message));
+    } else {
+      getUsuariosPaginado(paginaUsuario, TAMANIO_PAGINA)
+        .then((data) => {
+          setUsuariosLista(data.content ?? data);
+          setTotalPaginasUsuario(data.totalPages ?? 1);
+          setError("");
+        })
+        .catch((err) => {
+          setUsuariosLista([]);
+          setError(err.message);
+        });
+    }
+  }, [vista, busquedaUsuario, paginaUsuario, version]);
+
+  useEffect(() => {
     getUsuarios()
       .then(setUsuarios)
       .catch(() => setUsuarios([]));
-  }, []);
+  }, [version]);
 
   function recargar() {
     setVersion((v) => v + 1);
@@ -107,6 +146,21 @@ function App() {
       setError("");
       if (playlists.length === 1 && paginaPlaylist > 0) {
         setPaginaPlaylist(paginaPlaylist - 1);
+      } else {
+        recargar();
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleBorrarUsuario(usuario) {
+    if (!window.confirm(`¿Borrar a ${usuario.nombre}?`)) return;
+    try {
+      await borrarUsuario(usuario.id);
+      setError("");
+      if (usuariosLista.length === 1 && paginaUsuario > 0) {
+        setPaginaUsuario(paginaUsuario - 1);
       } else {
         recargar();
       }
@@ -143,21 +197,46 @@ function App() {
     />
   );
   }
+  
+  if (usuarioSeleccionado) {
+    return (
+      <UsuarioDetalle
+        usuario={usuarioSeleccionado}
+        onVolver={() => setUsuarioSeleccionado(null)}
+        onSeleccionarPlaylist={setPlaylistSeleccionado}
+      />
+    );
+  }
 
 
   const navegacion = (
   <nav>
     <button
       className={vista === "artistas" ? "activo" : ""}
-      onClick={() => setVista("artistas")}
+      onClick={() => {
+        setVista("artistas");
+        setPagina(0);
+      }}
     >
       Artistas
     </button>
     <button
       className={vista === "playlists" ? "activo" : ""}
-      onClick={() => setVista("playlists")}
+      onClick={() => {
+        setVista("playlists");
+        setPaginaPlaylist(0);
+      }}
     >
       Playlists
+    </button>
+    <button
+      className={vista === "usuarios" ? "activo" : ""}
+      onClick={() => {
+        setVista("usuarios");
+        setPaginaUsuario(0);
+      }}
+    >
+      Usuarios
     </button>
   </nav>
   );
@@ -196,6 +275,45 @@ function App() {
         pagina={pagina}
         totalPaginas={totalPaginas}
         onCambiar={setPagina}
+      />
+    </div>
+  );
+  }
+
+  if(vista=="usuarios"){
+  return (
+    <div>
+      {navegacion}
+      <h1>Usuarios</h1>
+      <UsuarioForm
+        key={usuarioEditando ? usuarioEditando.id : "nuevo"}
+        usuarioEditando={usuarioEditando}
+        onGuardado={() => {
+          setUsuarioEditando(null);
+          recargar();
+        }}
+        onCancelar={() => setUsuarioEditando(null)}
+      />
+      <input
+        type="text"
+        placeholder="Buscar usuario..."
+        value={busquedaUsuario}
+        onChange={(e) => {
+          setBusquedaUsuario(e.target.value);
+          setPaginaUsuario(0);
+        }}
+      />
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      <UsuarioList
+        usuarios={usuariosLista}
+        onSeleccionar={setUsuarioSeleccionado}
+        onEditar={setUsuarioEditando}
+        onBorrar={handleBorrarUsuario}
+      />
+      <Paginacion
+        pagina={paginaUsuario}
+        totalPaginas={totalPaginasUsuario}
+        onCambiar={setPaginaUsuario}
       />
     </div>
   );
